@@ -1,9 +1,9 @@
 [project]
-name = "zoekt-mcp"
+name = "iflow-mcp_najva-ai-zoekt-mcp"
 version = "0.1.0"
 description = "Model Context Protocol (MCP) server for Zoekt code search"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [
     { name = "Erfan Mirshams", email = "erfan.mirshams@gmail.com" }
@@ -13,6 +13,8 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
 ]
 
@@ -34,15 +36,18 @@ dev = [
 ]
 
 [project.scripts]
-zoekt-mcp = "zoekt_mcp.main:main"
+iflow-mcp_najva-ai-zoekt-mcp = "iflow_mcp_najva_ai_zoekt_mcp.main:main"
 
 [build-system]
 requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["zoekt_mcp"]
-package-dir = {"zoekt_mcp" = "src"}
+packages = ["iflow_mcp_najva_ai_zoekt_mcp", "iflow_mcp_najva_ai_zoekt_mcp.backends", "iflow_mcp_najva_ai_zoekt_mcp.core", "iflow_mcp_najva_ai_zoekt_mcp.prompts"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"iflow_mcp_najva_ai_zoekt_mcp.prompts" = ["*.yaml"]
 
 [tool.ruff]
 line-length = 120

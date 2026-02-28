@@ -179,21 +179,26 @@ class ZoektMCPServer:
                 logger.error(f"Readiness check failed: {e}")
                 return JSONResponse({"status": "error", "reason": str(e)}, status_code=503)
 
-    async def _run_server(self) -> None:
-        """Run the FastMCP server with both HTTP and SSE transports."""
+    async def _run_server(self, transport: str = "http") -> None:
+        """Run the FastMCP server with specified transport."""
 
-        tasks = [
-            self.server.run_http_async(
-                transport="streamable-http",
-                host="0.0.0.0",
-                path="/zoekt/mcp",
-                port=self.config.streamable_http_port,
-            ),
-            self.server.run_http_async(transport="sse", host="0.0.0.0", port=self.config.sse_port),
-        ]
-        await asyncio.gather(*tasks)
+        if transport == "stdio":
+            # Run with stdio transport
+            await self.server.run_stdio_async()
+        else:
+            # Run with HTTP and SSE transports
+            tasks = [
+                self.server.run_http_async(
+                    transport="streamable-http",
+                    host="0.0.0.0",
+                    path="/zoekt/mcp",
+                    port=self.config.streamable_http_port,
+                ),
+                self.server.run_http_async(transport="sse", host="0.0.0.0", port=self.config.sse_port),
+            ]
+            await asyncio.gather(*tasks)
 
-    async def run(self) -> None:
+    async def run(self, transport: str = "http") -> None:
         """Start the search server."""
         signal.signal(signal.SIGINT, lambda sig, frame: self.signal_handler(sig, frame))
         signal.signal(signal.SIGTERM, lambda sig, frame: self.signal_handler(sig, frame))
@@ -202,8 +207,8 @@ class ZoektMCPServer:
         self._register_health_endpoints()
 
         try:
-            logger.info("Starting Zoekt MCP server...")
-            await self._run_server()
+            logger.info(f"Starting Zoekt MCP server with {transport} transport...")
+            await self._run_server(transport)
         except KeyboardInterrupt:
             logger.info("Received keyboard interrupt (CTRL+C)")
         except Exception as exc:
@@ -213,10 +218,10 @@ class ZoektMCPServer:
             logger.info("Server has shut down.")
 
 
-def main() -> None:
+def main(transport: str = "http") -> None:
     config = ServerConfig()
     server = ZoektMCPServer(config)
-    asyncio.run(server.run())
+    asyncio.run(server.run(transport))
 
 
 if __name__ == "__main__":
